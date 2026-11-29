@@ -133,8 +133,38 @@ function duplicate() {
   })
 }
 
+const dateOpen = ref(false)
+const dateValue = ref('')
+const dateSaving = ref(false)
+
+function openDateEditor() {
+  if (!service.value) return
+  dateValue.value = service.value.serviceDate.slice(0, 10)
+  dateOpen.value = true
+}
+
+async function saveDate() {
+  if (!service.value || !dateValue.value || dateSaving.value) return
+  dateSaving.value = true
+  try {
+    const updated = await $fetch<ServiceDto>(`/api/services/${id}`, {
+      method: 'PATCH',
+      body: { serviceDate: new Date(dateValue.value).toISOString() }
+    })
+    service.value = { ...service.value, serviceDate: updated.serviceDate, updatedAt: updated.updatedAt }
+    servicesStore.upsertService(updated)
+    dateOpen.value = false
+    toast.add({ title: 'Datum geändert', color: 'success', icon: 'i-lucide-check' })
+  } catch {
+    toast.add({ title: 'Datum konnte nicht geändert werden', color: 'error' })
+  } finally {
+    dateSaving.value = false
+  }
+}
+
 const headerMenu = computed<DropdownMenuItem[][]>(() => [[
   { label: 'Umbenennen', icon: 'i-lucide-pencil', onSelect: rename },
+  { label: 'Datum ändern', icon: 'i-lucide-calendar', onSelect: openDateEditor },
   { label: 'Duplizieren', icon: 'i-lucide-copy', onSelect: duplicate }
 ]])
 </script>
@@ -158,11 +188,26 @@ const headerMenu = computed<DropdownMenuItem[][]>(() => [[
   >
     <UiPageHeader
       :title="service.name"
-      :description="formatServiceDate(service.serviceDate)"
       back-to="/services"
       back-label="Zu Gottesdiensten"
     >
       <template #below>
+        <button
+          type="button"
+          class="press -mx-2 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-base text-muted hover:bg-elevated hover:text-default"
+          title="Datum ändern"
+          @click="openDateEditor"
+        >
+          <UIcon
+            name="i-lucide-calendar"
+            class="size-4 shrink-0"
+          />
+          {{ formatServiceDate(service.serviceDate) }}
+          <UIcon
+            name="i-lucide-pencil"
+            class="size-3.5 shrink-0 opacity-70"
+          />
+        </button>
         <p
           v-if="dirty"
           class="text-warning font-medium"
@@ -213,6 +258,47 @@ const headerMenu = computed<DropdownMenuItem[][]>(() => [[
       :category-filter="pickerCategory"
       @pick="onTrackSelected"
     />
+
+    <UModal
+      v-model:open="dateOpen"
+      title="Datum ändern"
+      description="An welchem Tag wird der Gottesdienst gehalten?"
+    >
+      <template #body>
+        <form
+          class="space-y-4"
+          @submit.prevent="saveDate"
+        >
+          <UFormField label="Datum">
+            <UInput
+              v-model="dateValue"
+              type="date"
+              required
+              class="w-full"
+            />
+          </UFormField>
+          <div class="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end pt-2">
+            <UButton
+              type="button"
+              variant="ghost"
+              color="neutral"
+              class="min-h-11 justify-center"
+              @click="dateOpen = false"
+            >
+              Abbrechen
+            </UButton>
+            <UButton
+              type="submit"
+              class="min-h-11 justify-center"
+              :loading="dateSaving"
+              :disabled="!dateValue"
+            >
+              Speichern
+            </UButton>
+          </div>
+        </form>
+      </template>
+    </UModal>
 
     <UiNameDialog
       v-model:open="nameDialog.state.open"
