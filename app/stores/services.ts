@@ -34,6 +34,7 @@ export const useServicesStore = defineStore('services', () => {
     const idx = serviceTypes.value.findIndex(t => t.id === type.id)
     if (idx >= 0) serviceTypes.value[idx] = type
     else serviceTypes.value.push(type)
+    serviceTypes.value.sort((x, y) => compareNames(x.name, y.name))
   }
 
   function removeServiceType(id: number) {

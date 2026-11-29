@@ -33,7 +33,8 @@ export async function exportTemplates(ids?: number[]): Promise<TemplateExportFil
     .select()
     .from(schema.serviceTypes)
     .where(ids?.length ? inArray(schema.serviceTypes.id, ids) : undefined)
-    .orderBy(asc(schema.serviceTypes.name))
+
+  types.sort((a, b) => compareNames(a.name, b.name))
 
   const rows = types.length
     ? await db
