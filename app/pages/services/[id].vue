@@ -38,7 +38,12 @@ async function load() {
 }
 
 async function save() {
-  if (saving.value || !dirty.value) return
+  if (saving.value) return
+  // Nichts Neues: trotzdem bestätigen, damit man sieht, dass alles gesichert ist
+  if (!dirty.value) {
+    toast.add({ title: 'Gottesdienst gespeichert', color: 'success', icon: 'i-lucide-check' })
+    return
+  }
   saving.value = true
   try {
     await $fetch(`/api/services/${id}/items`, {
