@@ -30,6 +30,7 @@ export default defineEventHandler(async (event) => {
     .where(eq(schema.serviceItems.serviceId, serviceId))
     .orderBy(asc(schema.serviceItems.position))
 
+  const types = await elementTypeMap(db)
   const steps: PlaylistStepDto[] = items.map(item => ({
     id: item.id,
     position: item.position,
@@ -42,8 +43,8 @@ export default defineEventHandler(async (event) => {
     playbackRate: item.playbackRate ?? 1,
     streamUrl: item.trackId ? `/api/tracks/${item.trackId}/stream` : null,
     verses: item.verses ?? null,
-    allowFade: item.allowFade,
-    allowLoop: item.allowLoop
+    allowFade: item.allowFade && !types.get(item.kind)?.fixed,
+    allowLoop: item.allowLoop && !types.get(item.kind)?.fixed
   }))
 
   return steps

@@ -14,6 +14,7 @@ export const PACKAGE_FORMAT_VERSION = 1 as const
 /** Baut das Manifest eines Gottesdienst-Pakets. Gibt `null` zurück, wenn der Gottesdienst fehlt. */
 export async function buildPackageManifest(serviceId: number): Promise<PackageManifestDto | null> {
   const db = useDb()
+  const types = await elementTypeMap(db)
   const [service] = await db.select().from(schema.services).where(eq(schema.services.id, serviceId)).limit(1)
   if (!service) return null
 
@@ -47,8 +48,8 @@ export async function buildPackageManifest(serviceId: number): Promise<PackageMa
       durationMs: track?.durationMs ?? null,
       playbackRate: track?.playbackRate ?? 1,
       verses: track?.verses ?? null,
-      allowFade: item.allowFade,
-      allowLoop: item.allowLoop,
+      allowFade: item.allowFade && !types.get(item.kind)?.fixed,
+      allowLoop: item.allowLoop && !types.get(item.kind)?.fixed,
       audio
     }
   })

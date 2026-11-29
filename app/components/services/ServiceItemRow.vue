@@ -34,13 +34,13 @@ const { toggle, isPlaying } = useTrackPreview()
       </p>
       <span class="ml-auto flex shrink-0 items-center gap-1.5 text-dimmed">
         <UIcon
-          v-if="item.allowLoop"
+          v-if="item.allowLoop && !type.fixed"
           name="i-lucide-repeat"
           class="size-4"
           title="Wiederholen möglich"
         />
         <UIcon
-          v-if="item.allowFade"
+          v-if="item.allowFade && !type.fixed"
           name="i-lucide-volume-1"
           class="size-4"
           title="Ausblenden möglich"

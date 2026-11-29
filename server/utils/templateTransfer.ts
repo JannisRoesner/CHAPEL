@@ -142,7 +142,7 @@ export async function importTemplates(data: unknown) {
           if (defaultTrackId == null) unmatchedTracks.add(ref.title)
         }
         const label = typeof item?.label === 'string' && item.label.trim() ? item.label.trim().slice(0, 120) : known.get(kind)!.defaultLabel
-        return { serviceTypeId: created!.id, position, kind, label, defaultTrackId, allowFade: item?.allowFade === true, allowLoop: item?.allowLoop === true }
+        return { serviceTypeId: created!.id, position, kind, label, defaultTrackId, allowFade: item?.allowFade === true && !known.get(kind)!.fixed, allowLoop: item?.allowLoop === true && !known.get(kind)!.fixed }
       })
       if (items.length) await tx.insert(schema.serviceTypeItems).values(items)
       createdTemplates.push({

@@ -52,8 +52,9 @@ export default defineEventHandler(async (event) => {
       kind: item.kind,
       label: item.label.trim(),
       defaultTrackId: item.defaultTrackId ?? null,
-      allowFade: item.allowFade === true,
-      allowLoop: item.allowLoop === true,
+      // Feste Typen (z. B. Liturgie) haben kein Wiederholen/Ausblenden
+      allowFade: item.allowFade === true && !types.get(item.kind)!.fixed,
+      allowLoop: item.allowLoop === true && !types.get(item.kind)!.fixed,
       sourcePosition: item.id != null ? previousById.get(item.id)?.position ?? null : null,
       sourceDefaultTrackId: item.id != null ? previousById.get(item.id)?.defaultTrackId ?? null : null
     }))

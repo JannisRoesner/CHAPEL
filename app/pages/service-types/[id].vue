@@ -38,7 +38,7 @@ const elementTypes = useElementTypesStore()
 const typeOptions = computed(() => elementTypes.options)
 
 function snapshot() {
-  return JSON.stringify(items.value.map(i => [i.kind, i.label.trim(), i.defaultTrackId, i.allowFade, i.allowLoop]))
+  return JSON.stringify(items.value.map(i => [i.kind, i.label.trim(), i.defaultTrackId, i.allowFade && !isFixedKind(i.kind), i.allowLoop && !isFixedKind(i.kind)]))
 }
 const dirty = computed(() => !loading.value && snapshot() !== savedSnapshot.value)
 
@@ -400,6 +400,7 @@ const headerMenu = computed<DropdownMenuItem[][]>(() => [[
             </div>
 
             <div
+              v-if="!isFixedKind(item.kind)"
               class="flex flex-wrap gap-2"
               role="group"
               :aria-label="`Wiedergabe-Optionen Schritt ${index + 1}`"
