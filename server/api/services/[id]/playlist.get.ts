@@ -20,7 +20,10 @@ export default defineEventHandler(async (event) => {
       title: schema.tracks.title,
       composer: schema.tracks.composer,
       durationMs: schema.tracks.durationMs,
-      playbackRate: schema.tracks.playbackRate
+      playbackRate: schema.tracks.playbackRate,
+      verses: schema.tracks.verses,
+      allowFade: schema.serviceItems.allowFade,
+      allowLoop: schema.serviceItems.allowLoop
     })
     .from(schema.serviceItems)
     .leftJoin(schema.tracks, eq(schema.serviceItems.trackId, schema.tracks.id))
@@ -37,7 +40,10 @@ export default defineEventHandler(async (event) => {
     composer: item.composer,
     durationMs: item.durationMs,
     playbackRate: item.playbackRate ?? 1,
-    streamUrl: item.trackId ? `/api/tracks/${item.trackId}/stream` : null
+    streamUrl: item.trackId ? `/api/tracks/${item.trackId}/stream` : null,
+    verses: item.verses ?? null,
+    allowFade: item.allowFade,
+    allowLoop: item.allowLoop
   }))
 
   return steps

@@ -11,6 +11,7 @@ const form = reactive({
   label: '',
   defaultLabel: '',
   fixed: false,
+  sortAlphabetically: false,
   color: 'neutral' as ElementTypeColor,
   icon: 'i-lucide-music'
 })
@@ -29,13 +30,13 @@ function errorText(e: unknown) {
 
 function openCreate() {
   editing.value = null
-  Object.assign(form, { label: '', defaultLabel: '', fixed: false, color: 'neutral', icon: 'i-lucide-music' })
+  Object.assign(form, { label: '', defaultLabel: '', fixed: false, sortAlphabetically: false, color: 'neutral', icon: 'i-lucide-music' })
   editOpen.value = true
 }
 
 function openEdit(type: ElementTypeDto) {
   editing.value = type
-  Object.assign(form, { label: type.label, defaultLabel: type.defaultLabel, fixed: type.fixed, color: type.color, icon: type.icon })
+  Object.assign(form, { label: type.label, defaultLabel: type.defaultLabel, fixed: type.fixed, sortAlphabetically: type.sortAlphabetically, color: type.color, icon: type.icon })
   editOpen.value = true
 }
 
@@ -215,6 +216,13 @@ async function confirmDelete() {
                 {{ opt.l }}
               </button>
             </div>
+          </UFormField>
+          <UFormField label="Bibliothek">
+            <USwitch
+              v-model="form.sortAlphabetically"
+              label="Alphabetisch sortieren"
+              description="Sonst stehen zuletzt geänderte Stücke oben."
+            />
           </UFormField>
           <UFormField label="Farbe">
             <USelect

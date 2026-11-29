@@ -49,6 +49,7 @@ export default defineEventHandler(async (event) => {
     .values({
       title: body.title?.trim() || `${parent.title} (${formatPlaybackRate(rate)})`,
       composer: parent.composer,
+      verses: parent.verses,
       durationMs: parent.durationMs ? Math.round(parent.durationMs / rate) : null,
       category: parent.category,
       categoryId: parent.categoryId,

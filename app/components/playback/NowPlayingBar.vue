@@ -10,13 +10,19 @@ const props = defineProps<{
   progress: number
   currentTime: number
   duration: number
+  looping?: boolean
+  fading?: boolean
 }>()
 
 defineEmits<{
   togglePlay: []
   stop: []
   next: []
+  toggleLoop: []
+  fadeOut: []
 }>()
+
+const showExtras = computed(() => Boolean(props.step?.trackId && (props.step.allowLoop || props.step.allowFade)))
 
 const totalDurationMs = computed(() => {
   if (props.duration > 0 && Number.isFinite(props.duration)) {
@@ -48,10 +54,10 @@ const showProgress = computed(() => Boolean(props.step?.trackId))
         {{ step?.title || 'Kein Track' }}
       </h2>
       <p
-        v-if="step?.composer"
+        v-if="step?.composer || step?.verses"
         class="text-muted mt-1 truncate"
       >
-        {{ step.composer }}
+        {{ [step?.composer, step?.verses ? versesLabel(step.verses) : null].filter(Boolean).join(' · ') }}
       </p>
     </div>
 
@@ -93,6 +99,38 @@ const showProgress = computed(() => Boolean(props.step?.trackId))
           class="mr-2"
         />
         Nächster
+      </UButton>
+    </div>
+
+    <div
+      v-if="showExtras"
+      class="flex flex-wrap items-center justify-center gap-3"
+    >
+      <UButton
+        v-if="step?.allowLoop"
+        size="lg"
+        :variant="looping ? 'solid' : 'outline'"
+        color="neutral"
+        icon="i-lucide-repeat"
+        class="press min-h-14 min-w-0 flex-1 justify-center sm:flex-none sm:min-w-40"
+        :aria-pressed="looping"
+        :disabled="fading"
+        @click="$emit('toggleLoop')"
+      >
+        {{ looping ? 'Wiederholung an' : 'Wiederholen' }}
+      </UButton>
+      <UButton
+        v-if="step?.allowFade"
+        size="lg"
+        variant="outline"
+        color="neutral"
+        :icon="fading ? 'i-lucide-loader-2' : 'i-lucide-volume-1'"
+        class="press min-h-14 min-w-0 flex-1 justify-center sm:flex-none sm:min-w-40"
+        :ui="{ leadingIcon: fading ? 'animate-spin' : '' }"
+        :disabled="state !== 'playing' || fading"
+        @click="$emit('fadeOut')"
+      >
+        {{ fading ? 'Blendet aus…' : 'Ausblenden' }}
       </UButton>
     </div>
 

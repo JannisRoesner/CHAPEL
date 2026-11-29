@@ -52,7 +52,9 @@ export default defineEventHandler(async (event) => {
         position: item.position,
         kind: item.kind,
         label: item.label,
-        trackId: item.defaultTrackId
+        trackId: item.defaultTrackId,
+        allowFade: item.allowFade,
+        allowLoop: item.allowLoop
       }))
     )
   }

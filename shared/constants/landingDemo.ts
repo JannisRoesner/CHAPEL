@@ -7,6 +7,7 @@ export const DEMO_TRACKS: TrackDto[] = [
     id: 1,
     title: 'Lobe den Herren',
     composer: 'Joachim Neander',
+    verses: null,
     durationMs: 245000,
     category: 'songSlot',
     categoryId: null,
@@ -23,6 +24,7 @@ export const DEMO_TRACKS: TrackDto[] = [
     id: 2,
     title: 'Kyrie eleison',
     composer: 'Liturgisch',
+    verses: null,
     durationMs: 95000,
     category: 'liturgy',
     categoryId: null,
@@ -39,6 +41,7 @@ export const DEMO_TRACKS: TrackDto[] = [
     id: 3,
     title: 'Gloria in excelsis',
     composer: 'Liturgisch',
+    verses: null,
     durationMs: 180000,
     category: 'liturgy',
     categoryId: null,
@@ -55,6 +58,7 @@ export const DEMO_TRACKS: TrackDto[] = [
     id: 4,
     title: 'Nun danket alle Gott',
     composer: 'Johann Crüger',
+    verses: null,
     durationMs: 198000,
     category: 'songSlot',
     categoryId: null,
@@ -92,7 +96,9 @@ export const DEMO_SERVICE_ITEMS: ServiceItemDto[] = [
     kind: 'songSlot',
     label: 'Eröffnungslied',
     trackId: 1,
-    track: DEMO_TRACKS[0]
+    track: DEMO_TRACKS[0],
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 2,
@@ -101,7 +107,9 @@ export const DEMO_SERVICE_ITEMS: ServiceItemDto[] = [
     kind: 'liturgy',
     label: 'Kyrie',
     trackId: 2,
-    track: DEMO_TRACKS[1]
+    track: DEMO_TRACKS[1],
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 3,
@@ -110,7 +118,9 @@ export const DEMO_SERVICE_ITEMS: ServiceItemDto[] = [
     kind: 'liturgy',
     label: 'Gloria',
     trackId: 3,
-    track: DEMO_TRACKS[2]
+    track: DEMO_TRACKS[2],
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 4,
@@ -119,7 +129,9 @@ export const DEMO_SERVICE_ITEMS: ServiceItemDto[] = [
     kind: 'songSlot',
     label: 'Prediglied',
     trackId: null,
-    track: null
+    track: null,
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 5,
@@ -128,7 +140,9 @@ export const DEMO_SERVICE_ITEMS: ServiceItemDto[] = [
     kind: 'songSlot',
     label: 'Schlusslied',
     trackId: 4,
-    track: DEMO_TRACKS[3]
+    track: DEMO_TRACKS[3],
+    allowFade: false,
+    allowLoop: false
   }
 ]
 
@@ -143,7 +157,10 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     composer: 'Joachim Neander',
     durationMs: 245000,
     playbackRate: 1,
-    streamUrl: null
+    streamUrl: null,
+    verses: null,
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 2,
@@ -155,7 +172,10 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     composer: 'Liturgisch',
     durationMs: 95000,
     playbackRate: 1,
-    streamUrl: null
+    streamUrl: null,
+    verses: null,
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 3,
@@ -167,7 +187,10 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     composer: 'Liturgisch',
     durationMs: 180000,
     playbackRate: 1,
-    streamUrl: null
+    streamUrl: null,
+    verses: null,
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 4,
@@ -179,7 +202,10 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     composer: null,
     durationMs: null,
     playbackRate: 1,
-    streamUrl: null
+    streamUrl: null,
+    verses: null,
+    allowFade: false,
+    allowLoop: false
   },
   {
     id: 5,
@@ -191,7 +217,10 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     composer: 'Johann Crüger',
     durationMs: 198000,
     playbackRate: 1,
-    streamUrl: null
+    streamUrl: null,
+    verses: null,
+    allowFade: false,
+    allowLoop: false
   }
 ]
 

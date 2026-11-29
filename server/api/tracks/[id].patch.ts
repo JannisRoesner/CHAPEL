@@ -13,6 +13,7 @@ export default defineEventHandler(async (event) => {
   const body = await readBody<{
     title?: string
     composer?: string | null
+    verses?: number | null
     category?: TrackCategory
     categoryId?: number | null
     playbackRate?: number
@@ -53,6 +54,7 @@ export default defineEventHandler(async (event) => {
     .set({
       title: body.title?.trim() || existing.title,
       composer: body.composer !== undefined ? body.composer : existing.composer,
+      verses: body.verses !== undefined ? parseVerses(body.verses) : existing.verses,
       category: body.category !== undefined ? await parseTrackCategory(body.category) : existing.category,
       categoryId: body.categoryId !== undefined ? body.categoryId : existing.categoryId,
       ...variantUpdate,
@@ -65,3 +67,9 @@ export default defineEventHandler(async (event) => {
   broadcastEvent({ type: 'track.updated', payload: dto as unknown as Record<string, unknown> })
   return dto
 })
+
+/** 1–99 Strophen oder leer */
+function parseVerses(value: unknown): number | null {
+  const n = Number(value)
+  return value == null || value === '' || !Number.isFinite(n) ? null : Math.min(99, Math.max(1, Math.round(n)))
+}

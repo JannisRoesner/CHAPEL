@@ -52,7 +52,9 @@ export default defineEventHandler(async (event) => {
     kind: item.kind,
     label: item.label,
     trackId: item.trackId,
-    track: item.trackId ? trackMap.get(item.trackId) ?? null : null
+    track: item.trackId ? trackMap.get(item.trackId) ?? null : null,
+    allowFade: item.allowFade,
+    allowLoop: item.allowLoop
   }))
 
   const dto: ServiceDto = {

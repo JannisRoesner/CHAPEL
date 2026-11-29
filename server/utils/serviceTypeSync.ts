@@ -8,6 +8,8 @@ export interface ServiceTypeTemplateItem {
   kind: ItemKind
   label: string
   defaultTrackId?: number | null
+  allowFade?: boolean
+  allowLoop?: boolean
   /**
    * Position, die dieser Schritt vor der Änderung hatte – damit gewählte Lieder in
    * bestehenden Gottesdiensten beim Umsortieren mitwandern.
@@ -70,6 +72,8 @@ export async function syncServicesFromTypeTemplate(
           position: templateItem.position,
           kind: templateItem.kind,
           label: templateItem.label.trim(),
+          allowFade: templateItem.allowFade ?? false,
+          allowLoop: templateItem.allowLoop ?? false,
           trackId: resolveTrackId(
             isFixedKind,
             templateItem,

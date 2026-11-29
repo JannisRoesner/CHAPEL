@@ -32,21 +32,35 @@ const { toggle, isPlaying } = useTrackPreview()
       <p class="font-semibold truncate min-w-0">
         {{ item.label }}
       </p>
-      <FontAwesomeIcon
-        v-if="type.fixed"
-        icon="lock"
-        class="ml-auto text-dimmed text-sm shrink-0"
-        title="Fest durch Vorlage"
-      />
+      <span class="ml-auto flex shrink-0 items-center gap-1.5 text-dimmed">
+        <UIcon
+          v-if="item.allowLoop"
+          name="i-lucide-repeat"
+          class="size-4"
+          title="Wiederholen möglich"
+        />
+        <UIcon
+          v-if="item.allowFade"
+          name="i-lucide-volume-1"
+          class="size-4"
+          title="Ausblenden möglich"
+        />
+        <FontAwesomeIcon
+          v-if="type.fixed"
+          icon="lock"
+          class="text-sm"
+          title="Fest durch Vorlage"
+        />
+      </span>
     </div>
 
-    <div class="flex items-center gap-2 rounded-xl bg-elevated/60 p-1.5 pl-3">
+    <div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-xl bg-elevated/60 p-1.5 pl-3">
       <FontAwesomeIcon
         icon="music"
         class="text-dimmed shrink-0"
       />
       <p
-        class="flex-1 min-w-0 truncate"
+        class="flex-1 basis-40 min-w-0 truncate"
         :class="item.track ? '' : 'text-muted'"
       >
         <template v-if="item.track">
@@ -55,6 +69,10 @@ const { toggle, isPlaying } = useTrackPreview()
             v-if="item.track.playbackRate !== 1"
             class="text-muted"
           >· {{ formatPlaybackRate(item.track.playbackRate) }}</span>
+          <span
+            v-if="item.track.verses"
+            class="text-muted"
+          >· {{ versesLabel(item.track.verses) }}</span>
         </template>
         <template v-else>
           {{ type.fixed ? 'Kein Track' : 'Noch nichts gewählt' }}

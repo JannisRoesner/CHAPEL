@@ -18,6 +18,7 @@ export default defineEventHandler(async (event) => {
     label: input.label!,
     defaultLabel: input.defaultLabel ?? input.label!,
     fixed: input.fixed ?? false,
+    sortAlphabetically: input.sortAlphabetically ?? false,
     color: input.color ?? 'neutral',
     icon: input.icon ?? 'i-lucide-music',
     sortOrder: (maxOrder ?? 0) + 1,

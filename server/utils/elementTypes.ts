@@ -12,7 +12,8 @@ export function toElementTypeDto(row: typeof schema.elementTypes.$inferSelect): 
     color: isElementTypeColor(row.color) ? row.color : 'neutral',
     icon: row.icon,
     sortOrder: row.sortOrder,
-    builtin: row.builtin
+    builtin: row.builtin,
+    sortAlphabetically: row.sortAlphabetically
   }
 }
 
@@ -56,6 +57,7 @@ export function validateElementTypeInput(body: Partial<ElementTypeDto> | null | 
     label,
     defaultLabel,
     fixed: typeof body?.fixed === 'boolean' ? body.fixed : undefined,
+    sortAlphabetically: typeof body?.sortAlphabetically === 'boolean' ? body.sortAlphabetically : undefined,
     color: body?.color,
     icon: body?.icon
   }

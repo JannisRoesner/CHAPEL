@@ -99,7 +99,9 @@ function trackMenu(track: TrackDto): DropdownMenuItem[][] {
           {{ track.title }}
         </p>
         <p class="text-muted truncate mt-0.5">
-          {{ track.composer || 'Unbekannt' }} · {{ formatDuration(track.durationMs) }}
+          {{ track.composer || 'Unbekannt' }} · {{ formatDuration(track.durationMs) }}<template v-if="track.verses">
+            · {{ versesLabel(track.verses) }}
+          </template>
         </p>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <UBadge

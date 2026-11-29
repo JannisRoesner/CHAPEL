@@ -22,7 +22,7 @@ export interface TemplateExportFile {
   templates: Array<{
     name: string
     description: string | null
-    items: Array<{ kind: string, label: string, defaultTrack: TemplateExportTrackRef | null }>
+    items: Array<{ kind: string, label: string, allowFade?: boolean, allowLoop?: boolean, defaultTrack: TemplateExportTrackRef | null }>
   }>
 }
 
@@ -60,6 +60,8 @@ export async function exportTemplates(ids?: number[]): Promise<TemplateExportFil
         .map(({ item, track }) => ({
           kind: item.kind,
           label: item.label,
+          allowFade: item.allowFade,
+          allowLoop: item.allowLoop,
           defaultTrack: track
             ? { title: track.title, composer: track.composer, fileHash: track.fileHash, playbackRate: track.playbackRate }
             : null
@@ -104,6 +106,7 @@ export async function importTemplates(data: unknown) {
         label: input.label!,
         defaultLabel: input.defaultLabel ?? input.label!,
         fixed: input.fixed ?? false,
+        sortAlphabetically: input.sortAlphabetically ?? false,
         color: input.color ?? 'neutral',
         icon: input.icon ?? 'i-lucide-music',
         sortOrder: ++order,
@@ -139,7 +142,7 @@ export async function importTemplates(data: unknown) {
           if (defaultTrackId == null) unmatchedTracks.add(ref.title)
         }
         const label = typeof item?.label === 'string' && item.label.trim() ? item.label.trim().slice(0, 120) : known.get(kind)!.defaultLabel
-        return { serviceTypeId: created!.id, position, kind, label, defaultTrackId }
+        return { serviceTypeId: created!.id, position, kind, label, defaultTrackId, allowFade: item?.allowFade === true, allowLoop: item?.allowLoop === true }
       })
       if (items.length) await tx.insert(schema.serviceTypeItems).values(items)
       createdTemplates.push({

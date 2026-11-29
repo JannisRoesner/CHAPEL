@@ -8,6 +8,7 @@ export function toTrackDto(track: typeof schema.tracks.$inferSelect): TrackDto {
     id: track.id,
     title: track.title,
     composer: track.composer,
+    verses: track.verses,
     durationMs: track.durationMs,
     category: track.category,
     categoryId: track.categoryId,

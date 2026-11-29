@@ -54,6 +54,8 @@ export const tracks = pgTable(
     }),
     /** Wiedergabegeschwindigkeit (1 = Original), tonhöhenerhaltend beim Abspielen */
     playbackRate: real('playback_rate').notNull().default(1),
+    /** Anzahl der aufgenommenen Strophen (optional) */
+    verses: integer('verses'),
     createdBy: integer('created_by').references(() => users.id, {
       onDelete: 'set null'
     }),
@@ -81,7 +83,11 @@ export const serviceTypeItems = pgTable('service_type_items', {
   label: text('label').notNull(),
   defaultTrackId: integer('default_track_id').references(() => tracks.id, {
     onDelete: 'set null'
-  })
+  }),
+  /** Wiedergabe: Knopf „Ausblenden“ anbieten */
+  allowFade: boolean('allow_fade').notNull().default(false),
+  /** Wiedergabe: Knopf „Wiederholen“ anbieten */
+  allowLoop: boolean('allow_loop').notNull().default(false)
 })
 
 export const services = pgTable('services', {
@@ -104,7 +110,9 @@ export const serviceItems = pgTable('service_items', {
   position: integer('position').notNull(),
   kind: text('kind').$type<ItemKind>().notNull(),
   label: text('label').notNull(),
-  trackId: integer('track_id').references(() => tracks.id, { onDelete: 'set null' })
+  trackId: integer('track_id').references(() => tracks.id, { onDelete: 'set null' }),
+  allowFade: boolean('allow_fade').notNull().default(false),
+  allowLoop: boolean('allow_loop').notNull().default(false)
 })
 
 export const appSettings = pgTable('app_settings', {
@@ -129,5 +137,7 @@ export const elementTypes = pgTable('element_types', {
   color: text('color').notNull().default('neutral'),
   icon: text('icon').notNull().default('i-lucide-music'),
   sortOrder: integer('sort_order').notNull().default(0),
-  builtin: boolean('builtin').notNull().default(false)
+  builtin: boolean('builtin').notNull().default(false),
+  /** Bibliothek/Track-Auswahl: innerhalb des Typs alphabetisch statt nach Änderungsdatum */
+  sortAlphabetically: boolean('sort_alphabetically').notNull().default(false)
 })

@@ -22,7 +22,11 @@ const {
   stop,
   playNext,
   selectStep,
-  lastFinishedIndex
+  lastFinishedIndex,
+  looping,
+  fading,
+  toggleLoop,
+  fadeOut
 } = useChapelPlayer()
 
 const loading = ref(true)
@@ -146,7 +150,11 @@ function onSelectStep(index: number) {
         :progress="progress"
         :current-time="currentTime"
         :duration="duration"
+        :looping="looping"
+        :fading="fading"
         @toggle-play="togglePlay()"
+        @toggle-loop="toggleLoop()"
+        @fade-out="fadeOut()"
         @stop="stop()"
         @next="playNext()"
       />

@@ -10,6 +10,8 @@ interface EditableItem {
   label: string
   defaultTrackId: number | null
   defaultTrack?: TrackDto | null
+  allowFade: boolean
+  allowLoop: boolean
 }
 
 const route = useRoute()
@@ -36,7 +38,7 @@ const elementTypes = useElementTypesStore()
 const typeOptions = computed(() => elementTypes.options)
 
 function snapshot() {
-  return JSON.stringify(items.value.map(i => [i.kind, i.label.trim(), i.defaultTrackId]))
+  return JSON.stringify(items.value.map(i => [i.kind, i.label.trim(), i.defaultTrackId, i.allowFade, i.allowLoop]))
 }
 const dirty = computed(() => !loading.value && snapshot() !== savedSnapshot.value)
 
@@ -60,7 +62,9 @@ async function load() {
       kind: item.kind,
       label: item.label,
       defaultTrackId: item.defaultTrackId ?? null,
-      defaultTrack: item.defaultTrack ?? null
+      defaultTrack: item.defaultTrack ?? null,
+      allowFade: item.allowFade,
+      allowLoop: item.allowLoop
     }))
     savedSnapshot.value = snapshot()
   } finally {
@@ -101,7 +105,9 @@ async function addItem(kind: ItemKind) {
     kind,
     label: elementType(kind).defaultLabel,
     defaultTrackId: null,
-    defaultTrack: null
+    defaultTrack: null,
+    allowFade: false,
+    allowLoop: false
   })
   await nextTick()
   const last = listRef.value?.lastElementChild as HTMLElement | undefined
@@ -152,7 +158,9 @@ async function save() {
           position,
           kind: item.kind,
           label: item.label.trim() || elementType(item.kind).defaultLabel,
-          defaultTrackId: item.defaultTrackId ?? null
+          defaultTrackId: item.defaultTrackId ?? null,
+          allowFade: item.allowFade,
+          allowLoop: item.allowLoop
         }))
       }
     })
@@ -337,13 +345,13 @@ const headerMenu = computed<DropdownMenuItem[][]>(() => [[
               :aria-label="`Bezeichnung Schritt ${index + 1}`"
             />
 
-            <div class="flex items-center gap-2 rounded-xl bg-default/70 p-1.5 pl-3">
+            <div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-xl bg-default/70 p-1.5 pl-3">
               <FontAwesomeIcon
                 icon="music"
                 class="text-dimmed shrink-0"
               />
               <p
-                class="flex-1 min-w-0 truncate"
+                class="flex-1 basis-40 min-w-0 truncate"
                 :class="item.defaultTrack ? '' : 'text-muted'"
               >
                 <template v-if="item.defaultTrack">
@@ -352,6 +360,10 @@ const headerMenu = computed<DropdownMenuItem[][]>(() => [[
                     v-if="item.defaultTrack.playbackRate !== 1"
                     class="text-muted"
                   >· {{ formatPlaybackRate(item.defaultTrack.playbackRate) }}</span>
+                  <span
+                    v-if="item.defaultTrack.verses"
+                    class="text-muted"
+                  >· {{ versesLabel(item.defaultTrack.verses) }}</span>
                 </template>
                 <template v-else>
                   {{ isFixedKind(item.kind) ? 'Kein Track gewählt' : 'Kein Standard-Track (optional)' }}
@@ -385,6 +397,32 @@ const headerMenu = computed<DropdownMenuItem[][]>(() => [[
               >
                 {{ item.defaultTrackId ? 'Ändern' : 'Wählen' }}
               </UButton>
+            </div>
+
+            <div
+              class="flex flex-wrap gap-2"
+              role="group"
+              :aria-label="`Wiedergabe-Optionen Schritt ${index + 1}`"
+            >
+              <button
+                v-for="opt in [
+                  { key: 'allowLoop' as const, label: 'Wiederholen', icon: 'i-lucide-repeat' },
+                  { key: 'allowFade' as const, label: 'Ausblenden', icon: 'i-lucide-volume-1' }
+                ]"
+                :key="opt.key"
+                type="button"
+                class="press inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-medium"
+                :class="item[opt.key] ? 'border-primary bg-primary/10 text-primary' : 'border-default bg-default/70 text-muted'"
+                :aria-pressed="item[opt.key]"
+                :title="`Knopf „${opt.label}“ in der Wiedergabe ${item[opt.key] ? 'ausblenden' : 'anzeigen'}`"
+                @click="item[opt.key] = !item[opt.key]"
+              >
+                <UIcon
+                  :name="item[opt.key] ? 'i-lucide-check' : opt.icon"
+                  class="size-4"
+                />
+                {{ opt.label }}
+              </button>
             </div>
           </div>
 

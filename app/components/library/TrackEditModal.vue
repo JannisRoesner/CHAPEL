@@ -15,6 +15,8 @@ const emit = defineEmits<{
 
 const title = ref('')
 const composer = ref('')
+/** Anzahl aufgenommener Strophen; leer = unbekannt */
+const verses = ref<number | null>(null)
 const category = ref<TrackCategory>(SONG_KIND)
 const saving = ref(false)
 
@@ -24,6 +26,7 @@ watch(
     if (track) {
       title.value = track.title
       composer.value = track.composer || ''
+      verses.value = track.verses
       category.value = track.category
     }
   },
@@ -39,6 +42,7 @@ async function save() {
       body: {
         title: title.value.trim(),
         composer: composer.value.trim() || null,
+        verses: verses.value || null,
         category: category.value
       }
     })
@@ -75,6 +79,18 @@ async function save() {
             <UInput
               v-model="composer"
               class="w-full"
+            />
+          </UFormField>
+          <UFormField
+            label="Aufgenommene Strophen"
+            help="Wird in Vorlagen, Gottesdiensten und der Wiedergabe angezeigt. Leer lassen, wenn unbekannt."
+          >
+            <UInputNumber
+              v-model="verses"
+              :min="1"
+              :max="99"
+              placeholder="z. B. 3"
+              class="w-full sm:w-40"
             />
           </UFormField>
           <UFormField label="Kategorie">

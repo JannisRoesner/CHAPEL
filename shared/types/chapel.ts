@@ -17,6 +17,8 @@ export interface ElementTypeDto {
   sortOrder: number
   /** Grundtyp (Lied, Liturgie): nicht löschbar, Verhalten fest */
   builtin: boolean
+  /** Bibliothek/Track-Auswahl alphabetisch sortieren */
+  sortAlphabetically: boolean
 }
 export type UserRole = 'admin' | 'editor'
 
@@ -45,6 +47,8 @@ export interface TrackDto {
   id: number
   title: string
   composer: string | null
+  /** Anzahl der aufgenommenen Strophen (optional) */
+  verses: number | null
   durationMs: number | null
   category: TrackCategory
   categoryId: number | null
@@ -72,6 +76,8 @@ export interface ServiceTypeItemDto {
   label: string
   defaultTrackId: number | null
   defaultTrack?: TrackDto | null
+  allowFade: boolean
+  allowLoop: boolean
 }
 
 export interface ServiceTypeDto {
@@ -91,6 +97,8 @@ export interface ServiceItemDto {
   label: string
   trackId: number | null
   track?: TrackDto | null
+  allowFade: boolean
+  allowLoop: boolean
 }
 
 export interface ServiceDto {
@@ -117,6 +125,11 @@ export interface PlaylistStepDto {
   durationMs: number | null
   playbackRate: number
   streamUrl: string | null
+  verses: number | null
+  /** Wiedergabe: „Ausblenden“ anbieten */
+  allowFade: boolean
+  /** Wiedergabe: „Wiederholen“ anbieten */
+  allowLoop: boolean
 }
 
 export type ChapelEventType
@@ -158,6 +171,12 @@ export interface PackageStepDto {
   durationMs: number | null
   /** Tempo-Faktor, tonhöhenerhaltend anzuwenden (1 = Original) */
   playbackRate: number
+  /** Anzahl der aufgenommenen Strophen, falls hinterlegt */
+  verses: number | null
+  /** Client soll „Ausblenden“ (Fade-out, dann Stopp) anbieten */
+  allowFade: boolean
+  /** Client soll „Wiederholen“ (Endlosschleife bis zum Abschalten) anbieten */
+  allowLoop: boolean
   audio: PackageAudioDto | null
 }
 

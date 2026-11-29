@@ -22,7 +22,7 @@ export const useLibraryStore = defineStore('library', () => {
           || t.originalFilename.toLowerCase().includes(q)
       )
     }
-    return result
+    return sortTracksForDisplay(result)
   })
 
   async function fetchTracks() {

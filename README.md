@@ -210,6 +210,9 @@ audio/<sha256>.<ext>      # jede Audiodatei genau einmal, auch wenn mehrfach ver
       "composer": null,
       "durationMs": 61000,
       "playbackRate": 1,
+      "verses": null,
+      "allowFade": false,
+      "allowLoop": false,
       "audio": {
         "file": "audio/4990c2a0…f9f.mp3",
         "sha256": "4990c2a0…f9f",
@@ -226,6 +229,9 @@ audio/<sha256>.<ext>      # jede Audiodatei genau einmal, auch wenn mehrfach ver
       "composer": null,
       "durationMs": null,
       "playbackRate": 1,
+      "verses": null,
+      "allowFade": true,
+      "allowLoop": true,
       "audio": null
     }
   ],
@@ -242,6 +248,9 @@ Feldbedeutung:
   Android/Media3: `player.setPlaybackParameters(PlaybackParameters(rate, 1f))`).
   Tempo-Varianten verweisen auf dieselbe Audiodatei wie das Original.
 - `durationMs` ist bereits für `playbackRate` umgerechnet.
+- `verses` → Anzahl der aufgenommenen Strophen (oder `null`), nur zur Anzeige.
+- `allowFade` → Knopf **„Ausblenden“** anbieten: Lautstärke über ca. 8 s linear auf 0 senken, dann das Stück wie regulär beenden (nächster Schritt wird ausgewählt, nicht gestartet).
+- `allowLoop` → Knopf **„Wiederholen“** anbieten: Stück läuft in Schleife, bis der Knopf wieder ausgeschaltet oder „Ausblenden“ gedrückt wird (Ausblenden beendet die Schleife).
 - `audio.sha256` erlaubt Integritätsprüfung und Deduplizierung über Pakete hinweg (gleicher Hash = gleiche Datei).
 - `version` ist ein Inhalts-Hash: Er ändert sich genau dann, wenn sich Name, Datum, Notizen oder der abspielbare
   Ablauf (Schritte, Tracks, Tempo) ändern.

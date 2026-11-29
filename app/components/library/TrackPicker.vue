@@ -45,7 +45,7 @@ const filtered = computed(() => {
         || t.composer?.toLowerCase().includes(q)
     )
   }
-  return list
+  return sortTracksForDisplay(list)
 })
 
 watch(
@@ -178,6 +178,9 @@ function onDuplicate(existing: TrackDto) {
                   {{ track.composer || 'Unbekannt' }} · {{ formatDuration(track.durationMs) }}
                   <template v-if="track.playbackRate !== 1">
                     · Tempo {{ formatPlaybackRate(track.playbackRate) }}
+                  </template>
+                  <template v-if="track.verses">
+                    · {{ versesLabel(track.verses) }}
                   </template>
                 </p>
               </div>

@@ -44,7 +44,9 @@ export default defineEventHandler(async (event) => {
     kind: item.kind,
     label: item.label,
     defaultTrackId: item.defaultTrackId,
-    defaultTrack: item.defaultTrackId ? trackMap.get(item.defaultTrackId) ?? null : null
+    defaultTrack: item.defaultTrackId ? trackMap.get(item.defaultTrackId) ?? null : null,
+    allowFade: item.allowFade,
+    allowLoop: item.allowLoop
   }))
 
   const dto: ServiceTypeDto = {

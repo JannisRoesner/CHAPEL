@@ -16,6 +16,8 @@ export default defineEventHandler(async (event) => {
       kind: ItemKind
       label: string
       defaultTrackId?: number | null
+      allowFade?: boolean
+      allowLoop?: boolean
     }>
   }>(event)
 
@@ -50,6 +52,8 @@ export default defineEventHandler(async (event) => {
       kind: item.kind,
       label: item.label.trim(),
       defaultTrackId: item.defaultTrackId ?? null,
+      allowFade: item.allowFade === true,
+      allowLoop: item.allowLoop === true,
       sourcePosition: item.id != null ? previousById.get(item.id)?.position ?? null : null,
       sourceDefaultTrackId: item.id != null ? previousById.get(item.id)?.defaultTrackId ?? null : null
     }))
@@ -66,7 +70,9 @@ export default defineEventHandler(async (event) => {
           position: item.position,
           kind: item.kind,
           label: item.label,
-          defaultTrackId: item.defaultTrackId
+          defaultTrackId: item.defaultTrackId,
+          allowFade: item.allowFade,
+          allowLoop: item.allowLoop
         }))
       ).returning({ id: schema.serviceTypeItems.id, position: schema.serviceTypeItems.position })
     }

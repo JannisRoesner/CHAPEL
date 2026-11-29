@@ -46,6 +46,9 @@ export async function buildPackageManifest(serviceId: number): Promise<PackageMa
       composer: track?.composer ?? null,
       durationMs: track?.durationMs ?? null,
       playbackRate: track?.playbackRate ?? 1,
+      verses: track?.verses ?? null,
+      allowFade: item.allowFade,
+      allowLoop: item.allowLoop,
       audio
     }
   })

@@ -22,6 +22,7 @@ export default defineEventHandler(async (event) => {
     label: input.label ?? existing.label,
     defaultLabel: input.defaultLabel ?? existing.defaultLabel,
     fixed: input.fixed ?? existing.fixed,
+    sortAlphabetically: input.sortAlphabetically ?? existing.sortAlphabetically,
     color: input.color ?? existing.color,
     icon: input.icon ?? existing.icon
   }).where(eq(schema.elementTypes.key, key)).returning()
