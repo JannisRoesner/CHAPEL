@@ -39,6 +39,12 @@ const emit = defineEmits<{
       >
         Leer
       </p>
+      <p
+        v-else-if="step.verses"
+        class="text-sm text-muted mt-1"
+      >
+        {{ versesLabel(step.verses) }}
+      </p>
     </button>
   </div>
 </template>
