@@ -110,6 +110,12 @@ function serviceMenu(service: ServiceDto): DropdownMenuItem[][] {
     }
   ]]
 }
+
+const firstPastIndex = computed(() => {
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  return servicesStore.services.findIndex(s => s.serviceDate.slice(0, 10) < today)
+})
 </script>
 
 <template>
@@ -134,34 +140,43 @@ function serviceMenu(service: ServiceDto): DropdownMenuItem[][] {
       v-if="servicesStore.services.length"
       class="space-y-3"
     >
-      <UiListCard
-        v-for="service in servicesStore.services"
+      <template
+        v-for="(service, index) in servicesStore.services"
         :key="service.id"
-        :title="service.name"
-        :meta="formatServiceDate(service.serviceDate)"
-        :to="`/services/${service.id}`"
       >
-        <template #actions>
-          <UButton
-            :to="`/playback/${service.id}`"
-            color="primary"
-            class="min-h-12 flex-1 sm:flex-none justify-center"
-            icon="i-lucide-play"
-          >
-            Abspielen
-          </UButton>
-          <UDropdownMenu :items="serviceMenu(service)">
+        <h2
+          v-if="index === firstPastIndex && index > 0"
+          class="pt-4 text-sm font-semibold uppercase tracking-wide text-muted"
+        >
+          Vergangen
+        </h2>
+        <UiListCard
+          :title="service.name"
+          :meta="formatServiceDate(service.serviceDate)"
+          :to="`/services/${service.id}`"
+        >
+          <template #actions>
             <UButton
-              variant="ghost"
-              color="neutral"
-              icon="i-lucide-ellipsis-vertical"
-              square
-              class="min-h-12 min-w-12"
-              aria-label="Weitere Aktionen"
-            />
-          </UDropdownMenu>
-        </template>
-      </UiListCard>
+              :to="`/playback/${service.id}`"
+              color="primary"
+              class="min-h-12 flex-1 sm:flex-none justify-center"
+              icon="i-lucide-play"
+            >
+              Abspielen
+            </UButton>
+            <UDropdownMenu :items="serviceMenu(service)">
+              <UButton
+                variant="ghost"
+                color="neutral"
+                icon="i-lucide-ellipsis-vertical"
+                square
+                class="min-h-12 min-w-12"
+                aria-label="Weitere Aktionen"
+              />
+            </UDropdownMenu>
+          </template>
+        </UiListCard>
+      </template>
     </div>
 
     <UEmpty
