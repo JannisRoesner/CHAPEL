@@ -1,7 +1,6 @@
 import { asc, eq, inArray } from 'drizzle-orm'
 
 import { useDb, schema } from '../../database'
-import { toTrackDto } from '../tracks/index.get'
 import type { ServiceDto, ServiceItemDto } from '#shared/types/chapel'
 
 export default defineEventHandler(async (event) => {

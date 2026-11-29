@@ -10,7 +10,6 @@ import {
 } from '#shared/constants/audio'
 
 import { useDb, schema } from '../../database'
-import { toTrackDto } from './index.get'
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024
 

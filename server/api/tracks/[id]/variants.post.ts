@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm'
 
 import { useDb, schema } from '../../../database'
-import { toTrackDto } from '../index.get'
 
 /**
- * Legt eine nicht-destruktive Tempo-Variante an. Die Audiodatei wird nicht verändert –
- * Player wenden `playbackRate` (tonhöhenerhaltend) beim Abspielen an.
+ * Legt eine nicht-destruktive Tempo-Variante an. Das Original bleibt unverändert; der Server
+ * rechnet im Hintergrund eine eigene, tonhöhenerhaltend gestreckte Datei vor. Bis dahin
+ * spielen Player das Original mit `playbackRate`.
  */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -60,11 +60,13 @@ export default defineEventHandler(async (event) => {
       fileSizeBytes: parent.fileSizeBytes,
       parentTrackId: parent.id,
       playbackRate: rate,
+      renderStatus: 'pending',
       createdBy: user.id
     })
     .returning()
 
   const dto = toTrackDto(track!)
   broadcastEvent({ type: 'track.created', payload: dto as unknown as Record<string, unknown> })
+  queueVariantRender(track!.id)
   return dto
 })

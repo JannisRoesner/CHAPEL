@@ -22,12 +22,14 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Track nicht gefunden' })
   }
 
-  const filePath = getAudioFilePath(track.storageKey)
+  // Vorberechnete Tempo-Variante: eigene Datei; sonst die (geteilte) Original-Datei
+  const rendered = isRendered(track)
+  const filePath = getAudioFilePath(rendered ? track.renderedStorageKey! : track.storageKey)
   if (!existsSync(filePath)) {
     throw createError({ statusCode: 404, statusMessage: 'Audiodatei nicht gefunden' })
   }
 
-  setHeader(event, 'Content-Type', track.mimeType)
+  setHeader(event, 'Content-Type', rendered ? track.renderedMimeType ?? 'audio/mpeg' : track.mimeType)
   setHeader(event, 'Accept-Ranges', 'bytes')
   setHeader(event, 'Cache-Control', 'private, max-age=3600')
 

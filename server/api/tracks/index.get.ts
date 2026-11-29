@@ -1,27 +1,6 @@
 import { and, asc, desc, eq, ilike, or } from 'drizzle-orm'
 
 import { useDb, schema } from '../../database'
-import type { TrackDto } from '#shared/types/chapel'
-
-export function toTrackDto(track: typeof schema.tracks.$inferSelect): TrackDto {
-  return {
-    id: track.id,
-    title: track.title,
-    composer: track.composer,
-    verses: track.verses,
-    durationMs: track.durationMs,
-    category: track.category,
-    categoryId: track.categoryId,
-    fileHash: track.fileHash,
-    originalFilename: track.originalFilename,
-    mimeType: track.mimeType,
-    fileSizeBytes: track.fileSizeBytes,
-    parentTrackId: track.parentTrackId,
-    playbackRate: track.playbackRate,
-    createdAt: track.createdAt.toISOString(),
-    updatedAt: track.updatedAt.toISOString()
-  }
-}
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)

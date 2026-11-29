@@ -30,8 +30,10 @@ export function useTrackPreview() {
     }
 
     activeTrackId.value = trackId
-    audio.src = `/api/tracks/${trackId}/stream`
-    applyRate(audio, libraryStore.tracks.find(t => t.id === trackId)?.playbackRate ?? 1)
+    // Vorberechnete Varianten: eigene Datei mit Tempo 1, sonst Original + Tempo
+    const track = libraryStore.tracks.find(t => t.id === trackId)
+    audio.src = track?.streamUrl ?? `/api/tracks/${trackId}/stream`
+    applyRate(audio, track?.streamRate ?? 1)
     try {
       await audio.play()
       playing.value = true

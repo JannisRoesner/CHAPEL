@@ -4,7 +4,8 @@ import type { TrackDto } from '#shared/types/chapel'
 
 /**
  * Nicht-destruktive Tempo-Anpassung: legt eine Variante an (oder ändert eine bestehende).
- * Die Audiodatei bleibt unverändert, das Tempo wird beim Abspielen tonhöhenerhaltend angewendet.
+ * Die Original-Datei bleibt unverändert; der Server rechnet die Variante danach in hoher
+ * Qualität vor. Die Vorschau hier streckt das Original live im Browser.
  */
 const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{ track: TrackDto | null }>()
@@ -56,7 +57,7 @@ watch(rate, (r) => {
 async function togglePreview() {
   if (!audio || !props.track) return
   if (previewing.value) return stopPreview()
-  audio.src = `/api/tracks/${props.track.id}/stream`
+  audio.src = `/api/tracks/${props.track.parentTrackId ?? props.track.id}/stream`
   audio.preservesPitch = true
   audio.playbackRate = rate.value
   audio.onended = () => (previewing.value = false)

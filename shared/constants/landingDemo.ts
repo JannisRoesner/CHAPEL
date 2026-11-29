@@ -17,6 +17,9 @@ export const DEMO_TRACKS: TrackDto[] = [
     fileSizeBytes: 4_200_000,
     parentTrackId: null,
     playbackRate: 1,
+    renderStatus: null,
+    streamUrl: '',
+    streamRate: 1,
     createdAt: DEMO_NOW,
     updatedAt: DEMO_NOW
   },
@@ -34,6 +37,9 @@ export const DEMO_TRACKS: TrackDto[] = [
     fileSizeBytes: 1_800_000,
     parentTrackId: null,
     playbackRate: 1,
+    renderStatus: null,
+    streamUrl: '',
+    streamRate: 1,
     createdAt: DEMO_NOW,
     updatedAt: DEMO_NOW
   },
@@ -51,6 +57,9 @@ export const DEMO_TRACKS: TrackDto[] = [
     fileSizeBytes: 3_100_000,
     parentTrackId: null,
     playbackRate: 1,
+    renderStatus: null,
+    streamUrl: '',
+    streamRate: 1,
     createdAt: DEMO_NOW,
     updatedAt: DEMO_NOW
   },
@@ -68,6 +77,9 @@ export const DEMO_TRACKS: TrackDto[] = [
     fileSizeBytes: 3_400_000,
     parentTrackId: null,
     playbackRate: 1,
+    renderStatus: null,
+    streamUrl: '',
+    streamRate: 1,
     createdAt: DEMO_NOW,
     updatedAt: DEMO_NOW
   }
@@ -158,6 +170,7 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     durationMs: 245000,
     playbackRate: 1,
     streamUrl: null,
+    tempo: 1,
     verses: null,
     allowFade: false,
     allowLoop: false
@@ -173,6 +186,7 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     durationMs: 95000,
     playbackRate: 1,
     streamUrl: null,
+    tempo: 1,
     verses: null,
     allowFade: false,
     allowLoop: false
@@ -188,6 +202,7 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     durationMs: 180000,
     playbackRate: 1,
     streamUrl: null,
+    tempo: 1,
     verses: null,
     allowFade: false,
     allowLoop: false
@@ -203,6 +218,7 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     durationMs: null,
     playbackRate: 1,
     streamUrl: null,
+    tempo: 1,
     verses: null,
     allowFade: false,
     allowLoop: false
@@ -218,6 +234,7 @@ export const DEMO_PLAYLIST_STEPS: PlaylistStepDto[] = [
     durationMs: 198000,
     playbackRate: 1,
     streamUrl: null,
+    tempo: 1,
     verses: null,
     allowFade: false,
     allowLoop: false

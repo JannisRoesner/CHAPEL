@@ -25,11 +25,23 @@ export async function buildPackageManifest(serviceId: number): Promise<PackageMa
     .where(eq(schema.serviceItems.serviceId, serviceId))
     .orderBy(asc(schema.serviceItems.position))
 
-  // Tempo-Varianten teilen die Datei des Originals (Hash = Teil vor „@“)
+  // Vorberechnete Tempo-Varianten bringen eine eigene Datei mit (Tempo 1); sonst teilen
+  // Varianten die Datei des Originals (Hash = Teil vor „@“) und tragen ihr Tempo
   const audioByKey = new Map<string, PackageAudioDto>()
   const steps = rows.map(({ item, track }) => {
     let audio: PackageAudioDto | null = null
-    if (track) {
+    const playback = track ? trackPlayback(track) : null
+    if (track && playback?.rendered) {
+      const key = track.renderedStorageKey!
+      audio = audioByKey.get(key) ?? {
+        file: `audio/${key}`,
+        sha256: track.renderedFileHash!,
+        mimeType: track.renderedMimeType ?? 'audio/mpeg',
+        sizeBytes: track.renderedSizeBytes!,
+        url: `/api/tracks/${track.id}/stream`
+      }
+      audioByKey.set(key, audio)
+    } else if (track) {
       audio = audioByKey.get(track.storageKey) ?? {
         file: `audio/${track.storageKey}`,
         sha256: track.fileHash.split('@')[0]!,
@@ -45,8 +57,9 @@ export async function buildPackageManifest(serviceId: number): Promise<PackageMa
       label: item.label,
       title: track?.title ?? null,
       composer: track?.composer ?? null,
-      durationMs: track?.durationMs ?? null,
-      playbackRate: track?.playbackRate ?? 1,
+      durationMs: playback?.durationMs ?? null,
+      playbackRate: playback?.rate ?? 1,
+      tempo: track?.playbackRate ?? null,
       verses: track?.verses ?? null,
       allowFade: item.allowFade && !types.get(item.kind)?.fixed,
       allowLoop: item.allowLoop && !types.get(item.kind)?.fixed,

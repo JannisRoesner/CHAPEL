@@ -12,7 +12,7 @@ FROM node:24.22.1-alpine AS runner
 
 WORKDIR /app
 
-RUN apk add --no-cache postgresql16 postgresql16-contrib su-exec \
+RUN apk add --no-cache postgresql16 postgresql16-contrib su-exec ffmpeg rubberband \
   && mkdir -p /run/postgresql /var/lib/postgresql/data /data/audio /data/branding \
   && chown postgres:postgres /run/postgresql /var/lib/postgresql/data
 

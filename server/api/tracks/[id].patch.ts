@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm'
 
 import { useDb, schema } from '../../database'
-import { toTrackDto } from './index.get'
 import type { TrackCategory } from '#shared/types/chapel'
 
 export default defineEventHandler(async (event) => {
@@ -44,6 +43,8 @@ export default defineEventHandler(async (event) => {
       variantUpdate = {
         playbackRate: rate,
         fileHash,
+        renderStatus: 'pending',
+        renderError: null,
         durationMs: parent.durationMs ? Math.round(parent.durationMs / rate) : null
       }
     }
@@ -65,6 +66,7 @@ export default defineEventHandler(async (event) => {
 
   const dto = toTrackDto(track!)
   broadcastEvent({ type: 'track.updated', payload: dto as unknown as Record<string, unknown> })
+  if (variantUpdate.playbackRate !== undefined) queueVariantRender(id)
   return dto
 })
 

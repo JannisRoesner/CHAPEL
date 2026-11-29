@@ -43,6 +43,9 @@ export interface UserDto {
   createdAt: string
 }
 
+/** Status der server-seitig vorberechneten Tempo-Variante */
+export type TrackRenderStatus = 'pending' | 'rendering' | 'ready' | 'failed'
+
 export interface TrackDto {
   id: number
   title: string
@@ -57,7 +60,17 @@ export interface TrackDto {
   mimeType: string
   fileSizeBytes: number
   parentTrackId: number | null
+  /** Tempo relativ zum Original (1 = Original) */
   playbackRate: number
+  /** Nur Tempo-Varianten: Stand der vorberechneten Datei (null bei Originalen) */
+  renderStatus: TrackRenderStatus | null
+  /**
+   * Abspielfertige Quelle: bei fertig gerenderten Varianten die eigene Datei mit Tempo 1,
+   * sonst das Original mit `playbackRate` (tonhöhenerhaltend anzuwenden).
+   */
+  streamUrl: string
+  /** Beim Abspielen von `streamUrl` anzuwendendes Tempo */
+  streamRate: number
   createdAt: string
   updatedAt: string
 }
@@ -123,7 +136,10 @@ export interface PlaylistStepDto {
   title: string | null
   composer: string | null
   durationMs: number | null
+  /** Beim Abspielen von streamUrl anzuwendendes Tempo (1 bei vorberechneten Varianten) */
   playbackRate: number
+  /** Nur zur Anzeige: Tempo relativ zum Original */
+  tempo: number | null
   streamUrl: string | null
   verses: number | null
   /** Wiedergabe: „Ausblenden“ anbieten */
@@ -153,7 +169,7 @@ export interface ChapelEvent {
 export interface PackageAudioDto {
   /** Pfad der Datei innerhalb des ZIP-Containers, z. B. audio/<sha256>.mp3 */
   file: string
-  /** SHA-256 (hex) des Dateiinhalts – identisch für alle Tempo-Varianten einer Aufnahme */
+  /** SHA-256 (hex) des Dateiinhalts (nicht gerenderte Tempo-Varianten teilen die Datei des Originals) */
   sha256: string
   mimeType: string
   sizeBytes: number
@@ -169,8 +185,13 @@ export interface PackageStepDto {
   composer: string | null
   /** Dauer bei angewendetem playbackRate */
   durationMs: number | null
-  /** Tempo-Faktor, tonhöhenerhaltend anzuwenden (1 = Original) */
+  /**
+   * Beim Abspielen von `audio` tonhöhenerhaltend anzuwendendes Tempo (1 = unverändert).
+   * Bei server-seitig vorberechneten Tempo-Varianten 1, sonst das Tempo der Variante.
+   */
   playbackRate: number
+  /** Nur zur Anzeige: Tempo relativ zum Original (1 = Original, null = kein Track) */
+  tempo: number | null
   /** Anzahl der aufgenommenen Strophen, falls hinterlegt */
   verses: number | null
   /** Client soll „Ausblenden“ (Fade-out, dann Stopp) anbieten */

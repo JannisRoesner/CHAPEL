@@ -10,7 +10,7 @@ import {
   timestamp,
   uniqueIndex
 } from 'drizzle-orm/pg-core'
-import type { ItemKind, TrackCategory } from '../../shared/types/chapel'
+import type { ItemKind, TrackCategory, TrackRenderStatus } from '../../shared/types/chapel'
 
 export const userRoleEnum = pgEnum('user_role', ['admin', 'editor'])
 
@@ -56,6 +56,20 @@ export const tracks = pgTable(
     playbackRate: real('playback_rate').notNull().default(1),
     /** Anzahl der aufgenommenen Strophen (optional) */
     verses: integer('verses'),
+    /**
+     * Server-seitig vorberechnete Tempo-Variante (nur Varianten):
+     * pending → rendering → ready | failed. Bis „ready“ gilt: Original + playbackRate.
+     */
+    renderStatus: text('render_status').$type<TrackRenderStatus>(),
+    renderError: text('render_error'),
+    /** Tempo, für das die gerenderte Datei erzeugt wurde */
+    renderedRate: real('rendered_rate'),
+    renderedStorageKey: text('rendered_storage_key'),
+    /** Echter SHA-256 der gerenderten Datei */
+    renderedFileHash: text('rendered_file_hash'),
+    renderedMimeType: text('rendered_mime_type'),
+    renderedSizeBytes: integer('rendered_size_bytes'),
+    renderedDurationMs: integer('rendered_duration_ms'),
     createdBy: integer('created_by').references(() => users.id, {
       onDelete: 'set null'
     }),

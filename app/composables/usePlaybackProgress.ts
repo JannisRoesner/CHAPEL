@@ -13,7 +13,7 @@ export interface PlaybackProgressSnapshot {
 
 /** Stabiler Fingerprint des abspielbaren Inhalts (unabhängig von Item-IDs). */
 export function playlistFingerprint(steps: PlaylistStepDto[]): string {
-  return JSON.stringify(steps.map(s => [s.position, s.kind, s.label, s.trackId, s.playbackRate ?? 1]))
+  return JSON.stringify(steps.map(s => [s.position, s.kind, s.label, s.trackId, s.tempo ?? 1]))
 }
 
 function storageKey(serviceId: number) {

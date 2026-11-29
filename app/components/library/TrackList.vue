@@ -119,6 +119,24 @@ function trackMenu(track: TrackDto): DropdownMenuItem[][] {
           >
             Tempo {{ formatPlaybackRate(track.playbackRate) }}
           </UBadge>
+          <UBadge
+            v-if="track.renderStatus === 'pending' || track.renderStatus === 'rendering'"
+            color="neutral"
+            variant="subtle"
+            icon="i-lucide-loader-circle"
+            title="Der Server berechnet diese Tempo-Variante in hoher Qualität vor. Bis dahin wird sie beim Abspielen live angepasst."
+          >
+            Wird berechnet …
+          </UBadge>
+          <UBadge
+            v-else-if="track.renderStatus === 'failed'"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            title="Vorberechnung fehlgeschlagen – die Variante wird beim Abspielen live angepasst."
+          >
+            Live-Tempo
+          </UBadge>
         </div>
       </div>
 

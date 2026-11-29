@@ -7,7 +7,7 @@ CHAPEL ist eine moderne Web-App zur Verwaltung und touch-gesteuerten Wiedergabe 
 ## Funktionen
 
 - MP3-Bibliothek mit Upload, Metadaten, Kategorien (= Elementtypen) und Auto-Deduplication (SHA-256)
-- Nicht-destruktive Tempo-Varianten (50–150 %, tonhöhenerhaltend) – als eigene Einträge in der Bibliothek, in Gottesdiensten auswählbar
+- Nicht-destruktive Tempo-Varianten (50–150 %, tonhöhenerhaltend) – als eigene Einträge in der Bibliothek, in Gottesdiensten auswählbar. Der Server rechnet jede Variante im Hintergrund mit [Rubber Band](https://breakfastquay.com/rubberband/) (R3-Engine „finer“) in hoher Qualität als eigene Datei vor; bis dahin wird das Original live gestreckt
 - Gottesdienst-Typen als Vorlagen, Reihenfolge per Drag & Drop (Touch, Maus, Tastatur); Export/Import als JSON in den Einstellungen
 - Elementtypen (Lied, Liturgie, Ein-/Ausgang, Abendmahl-Musik, eigene) in den Einstellungen verwaltbar: fest in der Vorlage oder pro Gottesdienst wählbar
 - Konkrete Gottesdienste aus Vorlagen erstellen und Lied-Slots befüllen; Vorlagen und Gottesdienste umbenennen und duplizieren
@@ -33,6 +33,9 @@ Nuxt 4 · Nuxt UI · PostgreSQL · Drizzle ORM · nuxt-auth-utils · Pinia · @v
 
 - Node.js 22+
 - PostgreSQL 16 (oder Docker nur für die DB)
+- Optional: `ffmpeg`/`ffprobe` und `rubberband` (≥ 3.0) im `PATH` (oder `FFMPEG_PATH`, `FFPROBE_PATH`,
+  `RUBBERBAND_PATH`) zum Vorberechnen der Tempo-Varianten. Ohne sie werden Varianten live gestreckt.
+  Im Docker-Image sind beide enthalten.
 
 ### 1. Abhängigkeiten
 
@@ -210,6 +213,7 @@ audio/<sha256>.<ext>      # jede Audiodatei genau einmal, auch wenn mehrfach ver
       "composer": null,
       "durationMs": 61000,
       "playbackRate": 1,
+      "tempo": 1,
       "verses": null,
       "allowFade": false,
       "allowLoop": false,
@@ -229,6 +233,7 @@ audio/<sha256>.<ext>      # jede Audiodatei genau einmal, auch wenn mehrfach ver
       "composer": null,
       "durationMs": null,
       "playbackRate": 1,
+      "tempo": null,
       "verses": null,
       "allowFade": true,
       "allowLoop": true,
@@ -243,11 +248,22 @@ Feldbedeutung:
 
 - `steps` sind nach `position` sortiert und bilden den Ablauf. `kind` ist der Schlüssel eines Elementtyps, z. B. `liturgy` (fest), `songSlot` (Lied), `voluntary`, `communion` oder eigene Typen (`t-…`); die Liste liefert `GET /api/element-types` (`fixed`, `label`, `color`, `icon`). Unbekannte Schlüssel wie ein Lied behandeln.
 - `audio: null` → leerer Schritt (z. B. kein Lied gewählt). Der Player zeigt ihn an, überspringt ihn aber beim Abspielen.
-- `playbackRate` → **Tempo-Faktor, beim Abspielen anzuwenden, Tonhöhe erhalten**
+- `playbackRate` → **Tempo-Faktor, beim Abspielen von `audio` anzuwenden, Tonhöhe erhalten**
   (iOS: `AVAudioPlayer.enableRate = true; rate = …` bzw. `AVPlayerItem.audioTimePitchAlgorithm = .timeDomain`;
-  Android/Media3: `player.setPlaybackParameters(PlaybackParameters(rate, 1f))`).
-  Tempo-Varianten verweisen auf dieselbe Audiodatei wie das Original.
-- `durationMs` ist bereits für `playbackRate` umgerechnet.
+  Android/Media3: `player.setPlaybackParameters(PlaybackParameters(rate, 1f))`). Bei `1` unverändert abspielen.
+- `tempo` → **nur zur Anzeige**: Tempo relativ zur Originalaufnahme (`0.8` = „80 %“), `1` bei Originalen,
+  `null` bei leeren Schritten. Nie zusätzlich anwenden.
+- **Tempo-Varianten** (Schritte mit `tempo ≠ 1`) kommen in einer von zwei Formen:
+  - *vorberechnet* (Normalfall): Der Server hat die Variante mit Rubber Band (R3) tonhöhenerhaltend
+    gestreckt und als eigene MP3 (LAME VBR V0) gespeichert. `audio` zeigt auf diese Datei (eigene
+    `file`/`sha256`/`sizeBytes`, `url` = `/api/tracks/<Varianten-ID>/stream`), `playbackRate` ist `1`.
+  - *Rückfall* (Variante gerade angelegt/geändert, Vorberechnung läuft, ist fehlgeschlagen oder
+    `ffmpeg`/`rubberband` fehlen): `audio` ist die Datei des Originals, `playbackRate` das Tempo der Variante.
+
+  Clients brauchen keine Fallunterscheidung: `audio` mit `playbackRate` abspielen, `tempo` anzeigen.
+  Sobald die Vorberechnung fertig ist, ändert sich `version` – Clients laden dann das neue Paket.
+- `durationMs` gilt für die Wiedergabe von `audio` mit `playbackRate` (bei vorberechneten Varianten die
+  tatsächliche Dauer der Datei).
 - `verses` → Anzahl der aufgenommenen Strophen (oder `null`), nur zur Anzeige.
 - `allowFade` → Knopf **„Ausblenden“** anbieten: Lautstärke über ca. 8 s linear auf 0 senken, dann das Stück wie regulär beenden (nächster Schritt wird ausgewählt, nicht gestartet).
 - `allowLoop` → Knopf **„Wiederholen“** anbieten: Stück läuft in Schleife, bis der Knopf wieder ausgeschaltet oder „Ausblenden“ gedrückt wird (Ausblenden beendet die Schleife).
@@ -285,3 +301,7 @@ TypeScript-Definitionen: `PackageSummaryDto`, `PackageManifestDto`, `PackageStep
 ## Lizenz
 
 [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE) — Copyright © Jannis Rösner
+
+Das Docker-Image enthält als externe Programme [FFmpeg](https://ffmpeg.org/) (LGPL/GPL) und
+[Rubber Band](https://breakfastquay.com/rubberband/) (GPL-2.0-or-later) zum Vorberechnen der
+Tempo-Varianten. CHAPEL ruft sie nur als eigenständige Prozesse auf.
