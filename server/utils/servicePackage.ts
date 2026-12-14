@@ -25,8 +25,9 @@ export async function buildPackageManifest(serviceId: number): Promise<PackageMa
     .where(eq(schema.serviceItems.serviceId, serviceId))
     .orderBy(asc(schema.serviceItems.position))
 
-  // Vorberechnete Tempo-Varianten bringen eine eigene Datei mit (Tempo 1); sonst teilen
-  // Varianten die Datei des Originals (Hash = Teil vor „@“) und tragen ihr Tempo
+  // Aufbereitete Tracks (Lautheit angeglichen, Varianten gestreckt) bringen eine eigene Datei mit
+  // (Tempo 1); sonst die hochgeladene Datei – Varianten teilen dann die des Originals
+  // (Hash = Teil vor „@“) und tragen ihr Tempo
   const audioByKey = new Map<string, PackageAudioDto>()
   const steps = rows.map(({ item, track }) => {
     let audio: PackageAudioDto | null = null

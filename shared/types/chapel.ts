@@ -43,7 +43,7 @@ export interface UserDto {
   createdAt: string
 }
 
-/** Status der server-seitig vorberechneten Tempo-Variante */
+/** Status der server-seitig aufbereiteten Datei (Lautheit, Tempo) */
 export type TrackRenderStatus = 'pending' | 'rendering' | 'ready' | 'failed'
 
 export interface TrackDto {
@@ -62,10 +62,10 @@ export interface TrackDto {
   parentTrackId: number | null
   /** Tempo relativ zum Original (1 = Original) */
   playbackRate: number
-  /** Nur Tempo-Varianten: Stand der vorberechneten Datei (null bei Originalen) */
-  renderStatus: TrackRenderStatus | null
+  /** Stand der server-seitig aufbereiteten Datei (Lautheit angeglichen, ggf. gestreckt) */
+  renderStatus: TrackRenderStatus
   /**
-   * Abspielfertige Quelle: bei fertig gerenderten Varianten die eigene Datei mit Tempo 1,
+   * Abspielfertige Quelle: wenn aufbereitet die eigene Datei mit Tempo 1,
    * sonst das Original mit `playbackRate` (tonhöhenerhaltend anzuwenden).
    */
   streamUrl: string

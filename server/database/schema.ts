@@ -57,13 +57,15 @@ export const tracks = pgTable(
     /** Anzahl der aufgenommenen Strophen (optional) */
     verses: integer('verses'),
     /**
-     * Server-seitig vorberechnete Tempo-Variante (nur Varianten):
+     * Server-seitig aufbereitete Datei (Lautheit angeglichen, bei Varianten zusätzlich gestreckt):
      * pending → rendering → ready | failed. Bis „ready“ gilt: Original + playbackRate.
      */
     renderStatus: text('render_status').$type<TrackRenderStatus>(),
     renderError: text('render_error'),
     /** Tempo, für das die gerenderte Datei erzeugt wurde */
     renderedRate: real('rendered_rate'),
+    /** Kennung der Aufbereitung (Ziel-Lautheit, Kette); veraltet → neu rechnen */
+    renderedProfile: text('rendered_profile'),
     renderedStorageKey: text('rendered_storage_key'),
     /** Echter SHA-256 der gerenderten Datei */
     renderedFileHash: text('rendered_file_hash'),

@@ -66,7 +66,7 @@ export default defineEventHandler(async (event) => {
 
   const dto = toTrackDto(track!)
   broadcastEvent({ type: 'track.updated', payload: dto as unknown as Record<string, unknown> })
-  if (variantUpdate.playbackRate !== undefined) queueVariantRender(id)
+  if (variantUpdate.playbackRate !== undefined) queueTrackRender(id)
   return dto
 })
 

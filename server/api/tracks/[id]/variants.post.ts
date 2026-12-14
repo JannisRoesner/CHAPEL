@@ -67,6 +67,6 @@ export default defineEventHandler(async (event) => {
 
   const dto = toTrackDto(track!)
   broadcastEvent({ type: 'track.created', payload: dto as unknown as Record<string, unknown> })
-  queueVariantRender(track!.id)
+  queueTrackRender(track!.id)
   return dto
 })

@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Track nicht gefunden' })
   }
 
-  // Vorberechnete Tempo-Variante: eigene Datei; sonst die (geteilte) Original-Datei
+  // Aufbereitete Datei (Lautheit angeglichen, ggf. gestreckt); sonst die (geteilte) Original-Datei
   const rendered = isRendered(track)
   const filePath = getAudioFilePath(rendered ? track.renderedStorageKey! : track.storageKey)
   if (!existsSync(filePath)) {

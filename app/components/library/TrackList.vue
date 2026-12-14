@@ -124,7 +124,9 @@ function trackMenu(track: TrackDto): DropdownMenuItem[][] {
             color="neutral"
             variant="subtle"
             icon="i-lucide-loader-circle"
-            title="Der Server berechnet diese Tempo-Variante in hoher Qualität vor. Bis dahin wird sie beim Abspielen live angepasst."
+            :title="track.parentTrackId
+              ? 'Der Server berechnet diese Tempo-Variante in hoher Qualität vor und gleicht die Lautstärke an. Bis dahin wird sie beim Abspielen live angepasst.'
+              : 'Der Server gleicht die Lautstärke an die übrigen Aufnahmen an. Bis dahin wird das Original abgespielt.'"
           >
             Wird berechnet …
           </UBadge>
@@ -133,9 +135,11 @@ function trackMenu(track: TrackDto): DropdownMenuItem[][] {
             color="warning"
             variant="subtle"
             icon="i-lucide-triangle-alert"
-            title="Vorberechnung fehlgeschlagen – die Variante wird beim Abspielen live angepasst."
+            :title="track.parentTrackId
+              ? 'Aufbereitung fehlgeschlagen – die Variante wird beim Abspielen live angepasst, ohne Lautstärke-Angleichung.'
+              : 'Aufbereitung fehlgeschlagen – das Original wird ohne Lautstärke-Angleichung abgespielt.'"
           >
-            Live-Tempo
+            {{ track.parentTrackId ? 'Live-Tempo' : 'Nicht angeglichen' }}
           </UBadge>
         </div>
       </div>

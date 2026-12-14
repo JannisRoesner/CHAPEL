@@ -17,7 +17,7 @@ export function toTrackDto(track: typeof schema.tracks.$inferSelect): TrackDto {
     fileSizeBytes: track.fileSizeBytes,
     parentTrackId: track.parentTrackId,
     playbackRate: track.playbackRate,
-    renderStatus: track.parentTrackId ? track.renderStatus ?? 'pending' : null,
+    renderStatus: track.renderStatus ?? 'pending',
     streamUrl: playback.streamUrl,
     streamRate: playback.rate,
     createdAt: track.createdAt.toISOString(),

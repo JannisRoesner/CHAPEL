@@ -84,11 +84,13 @@ export default defineEventHandler(async (event) => {
       originalFilename: filePart.filename,
       mimeType,
       fileSizeBytes: filePart.data.length,
+      renderStatus: 'pending',
       createdBy: user.id
     })
     .returning()
 
   const dto = toTrackDto(track!)
   broadcastEvent({ type: 'track.created', payload: dto as unknown as Record<string, unknown> })
+  queueTrackRender(track!.id)
   return dto
 })

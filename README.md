@@ -8,6 +8,9 @@ CHAPEL ist eine moderne Web-App zur Verwaltung und touch-gesteuerten Wiedergabe 
 
 - MP3-Bibliothek mit Upload, Metadaten, Kategorien (= Elementtypen) und Auto-Deduplication (SHA-256)
 - Nicht-destruktive Tempo-Varianten (50–150 %, tonhöhenerhaltend) – als eigene Einträge in der Bibliothek, in Gottesdiensten auswählbar. Der Server rechnet jede Variante im Hintergrund mit [Rubber Band](https://breakfastquay.com/rubberband/) (R3-Engine „finer“) in hoher Qualität als eigene Datei vor; bis dahin wird das Original live gestreckt
+- Automatische Lautstärke-Angleichung: Der Server gleicht jede Aufnahme im Hintergrund einmalig auf dieselbe
+  Lautheit an (EBU R128, −16 LUFS, True Peak −1,5 dBTP; ffmpeg `loudnorm`, zwei Durchgänge, linear). Die
+  hochgeladene Datei bleibt unverändert erhalten; bis zur Angleichung wird sie unverändert abgespielt
 - Gottesdienst-Typen als Vorlagen, Reihenfolge per Drag & Drop (Touch, Maus, Tastatur); Export/Import als JSON in den Einstellungen
 - Elementtypen (Lied, Liturgie, Ein-/Ausgang, Abendmahl-Musik, eigene) in den Einstellungen verwaltbar: fest in der Vorlage oder pro Gottesdienst wählbar
 - Konkrete Gottesdienste aus Vorlagen erstellen und Lied-Slots befüllen; Vorlagen und Gottesdienste umbenennen und duplizieren
@@ -34,7 +37,8 @@ Nuxt 4 · Nuxt UI · PostgreSQL · Drizzle ORM · nuxt-auth-utils · Pinia · @v
 - Node.js 22+
 - PostgreSQL 16 (oder Docker nur für die DB)
 - Optional: `ffmpeg`/`ffprobe` und `rubberband` (≥ 3.0) im `PATH` (oder `FFMPEG_PATH`, `FFPROBE_PATH`,
-  `RUBBERBAND_PATH`) zum Vorberechnen der Tempo-Varianten. Ohne sie werden Varianten live gestreckt.
+  `RUBBERBAND_PATH`) zum Aufbereiten der Aufnahmen (Lautheit angleichen, Tempo-Varianten strecken).
+  Ohne sie werden Originale unverändert abgespielt und Varianten live gestreckt.
   Im Docker-Image sind beide enthalten.
 
 ### 1. Abhängigkeiten
@@ -253,21 +257,25 @@ Feldbedeutung:
   Android/Media3: `player.setPlaybackParameters(PlaybackParameters(rate, 1f))`). Bei `1` unverändert abspielen.
 - `tempo` → **nur zur Anzeige**: Tempo relativ zur Originalaufnahme (`0.8` = „80 %“), `1` bei Originalen,
   `null` bei leeren Schritten. Nie zusätzlich anwenden.
-- **Tempo-Varianten** (Schritte mit `tempo ≠ 1`) kommen in einer von zwei Formen:
-  - *vorberechnet* (Normalfall): Der Server hat die Variante mit Rubber Band (R3) tonhöhenerhaltend
-    gestreckt und als eigene MP3 (LAME VBR V0) gespeichert. `audio` zeigt auf diese Datei (eigene
-    `file`/`sha256`/`sizeBytes`, `url` = `/api/tracks/<Varianten-ID>/stream`), `playbackRate` ist `1`.
-  - *Rückfall* (Variante gerade angelegt/geändert, Vorberechnung läuft, ist fehlgeschlagen oder
-    `ffmpeg`/`rubberband` fehlen): `audio` ist die Datei des Originals, `playbackRate` das Tempo der Variante.
+- **Aufbereitete Dateien:** Der Server bereitet jede Aufnahme einmalig auf – Lautheit angleichen
+  (EBU R128, −16 LUFS, True Peak −1,5 dBTP), bei Tempo-Varianten vorher tonhöhenerhaltend mit Rubber Band (R3)
+  strecken – und speichert sie als eigene MP3 (LAME VBR V0). Jeder Schritt kommt deshalb in einer von zwei Formen:
+  - *aufbereitet* (Normalfall): `audio` zeigt auf die aufbereitete Datei (eigene `file`/`sha256`/`sizeBytes`,
+    `url` = `/api/tracks/<Track-ID>/stream`), `playbackRate` ist `1`.
+  - *Rückfall* (Track gerade hochgeladen/angelegt/geändert, Aufbereitung läuft, ist fehlgeschlagen oder
+    `ffmpeg`/`rubberband` fehlen): `audio` ist die hochgeladene Datei (bei Varianten die des Originals),
+    `playbackRate` das Tempo der Variante (bei Originalen `1`).
 
   Clients brauchen keine Fallunterscheidung: `audio` mit `playbackRate` abspielen, `tempo` anzeigen.
-  Sobald die Vorberechnung fertig ist, ändert sich `version` – Clients laden dann das neue Paket.
-- `durationMs` gilt für die Wiedergabe von `audio` mit `playbackRate` (bei vorberechneten Varianten die
-  tatsächliche Dauer der Datei).
+  Eine Lautstärke-Anpassung im Client ist nicht nötig. Sobald eine Aufbereitung fertig ist, ändert sich
+  `version` – Clients laden dann das neue Paket.
+- `durationMs` gilt für die Wiedergabe von `audio` mit `playbackRate` (bei aufbereiteten Dateien deren
+  tatsächliche Dauer).
 - `verses` → Anzahl der aufgenommenen Strophen (oder `null`), nur zur Anzeige.
 - `allowFade` → Knopf **„Ausblenden“** anbieten: Lautstärke über ca. 8 s linear auf 0 senken, dann das Stück wie regulär beenden (nächster Schritt wird ausgewählt, nicht gestartet).
 - `allowLoop` → Knopf **„Wiederholen“** anbieten: Stück läuft in Schleife, bis der Knopf wieder ausgeschaltet oder „Ausblenden“ gedrückt wird (Ausblenden beendet die Schleife).
-- `audio.sha256` erlaubt Integritätsprüfung und Deduplizierung über Pakete hinweg (gleicher Hash = gleiche Datei).
+- `audio.sha256` ist der Hash der ausgelieferten Datei (bei aufbereiteten Dateien nicht der der hochgeladenen)
+  und erlaubt Integritätsprüfung und Deduplizierung über Pakete hinweg (gleicher Hash = gleiche Datei).
 - `version` ist ein Inhalts-Hash: Er ändert sich genau dann, wenn sich Name, Datum, Notizen oder der abspielbare
   Ablauf (Schritte, Tracks, Tempo) ändern.
 
@@ -303,5 +311,5 @@ TypeScript-Definitionen: `PackageSummaryDto`, `PackageManifestDto`, `PackageStep
 [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE) — Copyright © Jannis Rösner
 
 Das Docker-Image enthält als externe Programme [FFmpeg](https://ffmpeg.org/) (LGPL/GPL) und
-[Rubber Band](https://breakfastquay.com/rubberband/) (GPL-2.0-or-later) zum Vorberechnen der
-Tempo-Varianten. CHAPEL ruft sie nur als eigenständige Prozesse auf.
+[Rubber Band](https://breakfastquay.com/rubberband/) (GPL-2.0-or-later) zum Aufbereiten der
+Aufnahmen (Lautheit, Tempo). CHAPEL ruft sie nur als eigenständige Prozesse auf.
