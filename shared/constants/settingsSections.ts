@@ -7,7 +7,8 @@ export const SETTINGS_SECTION_IDS = {
   legal: 'legal',
   users: 'users',
   elementTypes: 'elementTypes',
-  templates: 'templates'
+  templates: 'templates',
+  backup: 'backup'
 } as const
 
 export type SettingsSectionId = typeof SETTINGS_SECTION_IDS[keyof typeof SETTINGS_SECTION_IDS]
@@ -56,6 +57,12 @@ export const ADMIN_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     value: SETTINGS_SECTION_IDS.legal,
     slot: SETTINGS_SECTION_IDS.legal,
     icon: 'i-lucide-scale'
+  },
+  {
+    label: 'Sicherung',
+    value: SETTINGS_SECTION_IDS.backup,
+    slot: SETTINGS_SECTION_IDS.backup,
+    icon: 'i-lucide-archive'
   },
   {
     label: 'Benutzerverwaltung',

@@ -76,6 +76,9 @@ const showAdmin = computed(() => isAdmin.value && online.value)
         <template #legal>
           <SettingsLegalSection />
         </template>
+        <template #backup>
+          <SettingsBackupSection />
+        </template>
         <template #users>
           <SettingsUsersSection />
         </template>

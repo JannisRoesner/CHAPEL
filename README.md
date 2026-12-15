@@ -21,6 +21,7 @@ CHAPEL ist eine moderne Web-App zur Verwaltung und touch-gesteuerten Wiedergabe 
 - Installierbar als PWA (Wiedergabe im Browser benötigt eine Verbindung zum Server)
 - [Paket-API](#offline-pakete-api-für-native-wiedergabe-clients) für native Offline-Clients (iOS/Android)
 - Benutzerverwaltung (Admin: Anlegen und Rollen zuweisen)
+- [Sicherung](#sicherung-und-umzug) als ZIP (Bereiche wählbar, inkl. aller Audiodateien) und Wiederherstellung, z. B. für einen Serverumzug
 - Hell/Dunkel-Modus, Font Awesome Icons
 - Docker-Deployment (eine Gemeinde pro Installation)
 
@@ -100,6 +101,7 @@ Migrationen und DB-Initialisierung laufen beim Container-Start automatisch.
 |---|---|---|
 | `/mnt/user/appdata/chapel/postgres` | `/var/lib/postgresql/data` | PostgreSQL-Daten |
 | `/mnt/user/appdata/chapel/audio` | `/data/audio` | MP3-Bibliothek |
+| `/mnt/user/appdata/chapel/branding` | `/data/branding` | Eigenes Logo |
 
 Wichtige Umgebungsvariablen:
 
@@ -111,6 +113,33 @@ Wichtige Umgebungsvariablen:
 | `ADMIN_PASSWORD` | beim Erststart | Admin-Passwort (nur wenn DB leer) |
 
 Port **2500** nach außen mappen. `DATABASE_URL` muss nicht gesetzt werden — wird intern aus `POSTGRES_*` gebaut.
+
+### Sicherung und Umzug
+
+Unter **Einstellungen → Administration → Sicherung** lädt ein Admin eine Sicherung als ZIP herunter und wählt
+dabei aus, was hinein soll (`GET /api/backup?parts=…`, ohne `parts` = alles):
+
+| Bereich (`parts`) | Inhalt |
+|---|---|
+| `library` | Bibliothek mit allen Audiodateien – Originale, lautstärke-angeglichene Fassungen, Tempo-Varianten |
+| `templates` | Vorlagen mit ihren Schritten |
+| `services` | Gottesdienste mit Ablauf und Liedauswahl |
+| `users` | Benutzerkonten inkl. Passwort-Hashes (bcrypt) |
+| `branding` | Logo, Copyright-Hinweis, Impressum, Datenschutz |
+
+Elementtypen sind immer enthalten. Das ZIP enthält `backup.json` (Tabellen mit ihren IDs), `audio/*` und
+`branding/*`.
+
+**Wiederherstellen** (`POST /api/backup/restore`, ZIP als Request-Body mit `Content-Type: application/zip`)
+ersetzt genau die Bereiche, die in der Sicherung enthalten sind; alle anderen bleiben unverändert. Elementtypen
+werden ergänzt bzw. aktualisiert. Verweise zwischen ersetzten und behaltenen Bereichen werden neu zugeordnet:
+Aufnahmen über ihren Dateihash, Vorlagen über ihren Namen (nicht gefunden → leer). Enthält die Sicherung
+Benutzerkonten, gelten danach deren Zugangsdaten (neu anmelden). Die Datei wird vorher vollständig entpackt und
+geprüft (Prüfsummen, Format, bei Benutzerkonten mindestens ein Admin). Schlägt das fehl, bleibt alles unverändert.
+
+Umzug: auf dem neuen Server CHAPEL normal starten, mit dem Erst-Admin anmelden, eine vollständige Sicherung
+wiederherstellen. Steht ein Reverse-Proxy davor, muss dessen Upload-Limit groß genug für die Sicherung sein
+(z. B. nginx `client_max_body_size`).
 
 ## Projektstruktur
 

@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { eq } from 'drizzle-orm'
@@ -155,9 +155,11 @@ export async function saveCustomLogo(data: Buffer, mimeType: string): Promise<vo
 }
 
 export async function clearCustomLogoFiles(): Promise<void> {
-  const storagePath = getBrandingStoragePath()
-  await rm(storagePath, { recursive: true, force: true })
-  await ensureBrandingStorage()
+  // Nur den Inhalt löschen: das Verzeichnis kann ein eingebundenes Volume sein (rmdir → EBUSY)
+  const storagePath = await ensureBrandingStorage()
+  for (const name of await readdir(storagePath)) {
+    await rm(join(storagePath, name), { recursive: true, force: true })
+  }
 }
 
 export async function removeCustomLogo(): Promise<void> {

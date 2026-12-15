@@ -265,6 +265,18 @@ async function renderTrack(id: number) {
 
 const queue: number[] = []
 let working = false
+let paused = false
+
+/** Hält die Aufbereitung an (z. B. während einer Wiederherstellung) und wartet auf den laufenden Track. */
+export async function pauseTrackRenders() {
+  paused = true
+  queue.splice(0)
+  while (working) await new Promise(resolve => setTimeout(resolve, 250))
+}
+
+export function resumeTrackRenders() {
+  paused = false
+}
 
 async function work() {
   if (working) return
@@ -278,7 +290,7 @@ async function work() {
       }
       return
     }
-    while (queue.length) {
+    while (queue.length && !paused) {
       const id = queue.shift()!
       await renderTrack(id).catch(error => console.error('[CHAPEL] Render-Fehler:', error))
     }
@@ -289,6 +301,7 @@ async function work() {
 
 /** Reiht einen Track zum Aufbereiten ein (nacheinander, um die CPU nicht zu überlasten) */
 export function queueTrackRender(id: number) {
+  if (paused) return
   if (!queue.includes(id)) queue.push(id)
   void work()
 }
